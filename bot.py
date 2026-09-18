@@ -995,6 +995,9 @@ async def callback_handler(update: Update, context: ContextTypes.DEFAULT_TYPE, o
             "diagnostics": "menu_diagnostics",
             "faq": "menu_faq",
             "results": "get_results",
+            "uyga_tafsiya": "guide_shopping",
+            "bodom_yogi": "m_bodom",
+            "zaytun_yogi": "m_zaytun",
         }
         if target in DEEP_LINK_MAP:
             return await callback_handler(update, context, override_data=DEEP_LINK_MAP[target])
