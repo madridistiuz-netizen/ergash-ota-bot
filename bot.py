@@ -2153,7 +2153,6 @@ async def callback_handler(update: Update, context: ContextTypes.DEFAULT_TYPE, o
                 "Kuniga 250-400 grammgacha yangi chiqarilgan:\n"
                 "• Olma suvi\n"
                 "• Sabzi suvi\n"
-                "• Bodring suvi\n"
                 "• Tarvuz suvi\n"
                 "• O'rik suvi"
             ),
@@ -2162,7 +2161,6 @@ async def callback_handler(update: Update, context: ContextTypes.DEFAULT_TYPE, o
                 "До 250-400 граммов в день свежевыжатых:\n"
                 "• Яблочный сок\n"
                 "• Морковный сок\n"
-                "• Огуречный сок\n"
                 "• Арбузный сок\n"
                 "• Абрикосовый сок"
             ),
@@ -2171,7 +2169,6 @@ async def callback_handler(update: Update, context: ContextTypes.DEFAULT_TYPE, o
                 "Күніне 250-400 грамм дейін жаңа сығылған:\n"
                 "• Алма шырыны\n"
                 "• Сәбіз шырыны\n"
-                "• Қияр шырыны\n"
                 "• Қарбыз шырыны\n"
                 "• Өрік шырыны"
             ),
