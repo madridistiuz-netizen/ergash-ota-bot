@@ -556,53 +556,75 @@ DEFAULT_DATA = {
 }
 
 
+_DATA_MIGRATED = False  # DEFAULT_DATA bilan birlashtirish jarayon boshida faqat 1 marta
+
+
+def _migrate_saved_data(saved: dict) -> bool:
+    """saved'ni DEFAULT_DATA bilan birlashtiradi. Haqiqatan o'zgarish bo'lsa True qaytaradi."""
+    updated = False
+
+    # Yangi kalitlarni qo'shish (DEFAULT_DATA da bor, saved da yo'q)
+    for key, val in DEFAULT_DATA.items():
+        if key not in saved:
+            saved[key] = val
+            updated = True
+
+    # korpuslar tartibini va nomlarini DEFAULT_DATA dan yangilash (rasm/videolar saqlanadi)
+    default_korpuslar = DEFAULT_DATA.get("korpuslar", [])
+    saved_korpuslar = {k["id"]: k for k in saved.get("korpuslar", [])}
+    merged_korpuslar = []
+    for dk in default_korpuslar:
+        sk = saved_korpuslar.get(dk["id"], {})
+        merged = dict(dk)
+        merged["photos"] = sk.get("photos", [])
+        merged_xonalar = []
+        sx = sk.get("xonalar", [])
+        for di, dxona in enumerate(dk.get("xonalar", [])):
+            sxona = sx[di] if di < len(sx) else {}
+            mxona = dict(dxona)
+            mxona["photos"] = sxona.get("photos", [])
+            mxona["videos"] = sxona.get("videos", [])
+            merged_xonalar.append(mxona)
+        merged["xonalar"] = merged_xonalar
+        merged_korpuslar.append(merged)
+    if saved.get("korpuslar") != merged_korpuslar:
+        saved["korpuslar"] = merged_korpuslar
+        updated = True
+
+    # clinic_info_text, rooms_uz, rooms_foreign — har doim DEFAULT_DATA dan (faqat farq bo'lsa yoziladi)
+    for key in ("clinic_info_text", "rooms_uz", "rooms_foreign"):
+        if saved.get(key) != DEFAULT_DATA[key]:
+            saved[key] = DEFAULT_DATA[key]
+            updated = True
+
+    return updated
+
+
 def load_data():
+    global _DATA_MIGRATED
     if os.path.exists(DATA_FILE):
         with open(DATA_FILE, "r", encoding="utf-8") as f:
             saved = json.load(f)
-        # Yangi kalitlarni qo'shish (DEFAULT_DATA da bor, saved da yo'q)
-        updated = False
-        for key, val in DEFAULT_DATA.items():
-            if key not in saved:
-                saved[key] = val
-                updated = True
-        # korpuslar tartibini va nomlarini DEFAULT_DATA dan yangilash
-        default_korpuslar = DEFAULT_DATA.get("korpuslar", [])
-        saved_korpuslar = {k["id"]: k for k in saved.get("korpuslar", [])}
-        merged_korpuslar = []
-        for dk in default_korpuslar:
-            sk = saved_korpuslar.get(dk["id"], {})
-            merged = dict(dk)
-            # Rasmlarni saqlab qolish
-            merged["photos"] = sk.get("photos", [])
-            # Xonalarni birlashtirish
-            merged_xonalar = []
-            for di, dxona in enumerate(dk.get("xonalar", [])):
-                sx = sk.get("xonalar", [{}] * (di + 1))
-                sxona = sx[di] if di < len(sx) else {}
-                mxona = dict(dxona)
-                mxona["photos"] = sxona.get("photos", [])
-                mxona["videos"] = sxona.get("videos", [])
-                merged_xonalar.append(mxona)
-            merged["xonalar"] = merged_xonalar
-            merged_korpuslar.append(merged)
-        saved["korpuslar"] = merged_korpuslar
-        # clinic_info_text ni DEFAULT_DATA dan har doim yangilash
-        saved["clinic_info_text"] = DEFAULT_DATA["clinic_info_text"]
-        # rooms_uz va rooms_foreign ni DEFAULT_DATA dan yangilash
-        saved["rooms_uz"] = DEFAULT_DATA["rooms_uz"]
-        saved["rooms_foreign"] = DEFAULT_DATA["rooms_foreign"]
-        updated = True
-        if updated:
-            save_data(saved)
+        # Birlashtirish faqat birinchi chaqiruvda; keyin oddiy o'qish (faylga yozmaydi)
+        if not _DATA_MIGRATED:
+            _DATA_MIGRATED = True
+            if _migrate_saved_data(saved):
+                save_data(saved)
+                logger.info("data.json DEFAULT_DATA bilan yangilandi")
         return saved
+    _DATA_MIGRATED = True
     save_data(DEFAULT_DATA)
     return DEFAULT_DATA
 
 
 def save_data(data):
-    with open(DATA_FILE, "w", encoding="utf-8") as f:
+    """Atomik yozish: avval vaqtinchalik faylga, keyin almashtirish — fayl yarim yozilib qolmaydi."""
+    tmp_path = DATA_FILE + ".tmp"
+    with open(tmp_path, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp_path, DATA_FILE)
 
 
 # ── PATIENT REGISTRATION (telegram_id <-> telefon+tug'ilgan sana bog'lanishi) ──
@@ -5198,6 +5220,8 @@ async def import_json_doc_handler(update: Update, context: ContextTypes.DEFAULT_
         logger.error(f"Backup xatosi: {e}")
 
     save_data(new_data)
+    global _DATA_MIGRATED
+    _DATA_MIGRATED = False  # keyingi load_data() import qilingan faylni DEFAULT_DATA bilan birlashtiradi
     await update.message.reply_text(
         f"✅ *data.json muvaffaqiyatli yangilandi!*\n\n"
         f"📦 Hajmi: {len(raw_bytes)} bayt\n"
