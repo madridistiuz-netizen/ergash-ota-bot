@@ -6,7 +6,7 @@ import re
 import asyncio
 import datetime
 import httpx
-from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
+from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo, MenuButtonWebApp
 from telegram.ext import (
     Application, CommandHandler, CallbackQueryHandler,
     MessageHandler, filters, ContextTypes
@@ -16,6 +16,9 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 TOKEN = os.getenv("BOT_TOKEN")
+# Mini App manzili (Railway domeni), masalan: https://ergash-ota-bot.up.railway.app/
+# Bo'sh bo'lsa Mini App tugmalari ko'rinmaydi — bot avvalgidek ishlaydi
+WEBAPP_URL = os.getenv("WEBAPP_URL", "").strip()
 ADMIN_ID = int(os.getenv("ADMIN_ID", "0"))
 OPERATOR_PHONE = os.getenv("OPERATOR_PHONE", "+998932264567")
 # Railway Variables'ga: ALLOWED_STAFF=123456789,987654321 formatida kiriting
@@ -211,7 +214,11 @@ MENU_LABELS = {
 
 def main_menu_keyboard(lang, user_id: int = 0):
     labels = MENU_LABELS[lang]
-    buttons = [
+    buttons = []
+    if WEBAPP_URL:
+        app_label = {"ru": "📱 Палаты и цены — приложение", "uz": "📱 Xonalar va narxlar — ilova", "kz": "📱 Палаталар мен бағалар — қосымша"}[lang]
+        buttons.append([InlineKeyboardButton(app_label, web_app=WebAppInfo(url=f"{WEBAPP_URL}?lang={lang}"))])
+    buttons += [
         [InlineKeyboardButton(labels["clinic"],          callback_data="menu_clinic")],
         [InlineKeyboardButton(labels["rooms"],           callback_data="menu_rooms")],
         [InlineKeyboardButton(labels["diagnostics"],     callback_data="menu_diagnostics")],
@@ -8380,8 +8387,28 @@ async def unknown(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 # ─── MAIN ─────────────────────────────────────────────────────────────────────
 
+async def _post_init(application: Application):
+    """Bot ishga tushganda: Mini App web serverini yoqadi va menyu tugmasini o'rnatadi."""
+    import webapp_server
+    await webapp_server.start_webapp(
+        application,
+        token=TOKEN,
+        load_data=load_data,
+        send_lid=send_lid,
+        save_statsionar_lid=save_statsionar_lid,
+        statsionar_channel=STATSIONAR_CHANNEL,
+    )
+    if WEBAPP_URL:
+        try:
+            await application.bot.set_chat_menu_button(
+                menu_button=MenuButtonWebApp(text="Ilova", web_app=WebAppInfo(url=WEBAPP_URL))
+            )
+        except Exception as e:
+            logger.warning(f"Menu tugmasini o'rnatib bo'lmadi: {e}")
+
+
 def main():
-    app = Application.builder().token(TOKEN).build()
+    app = Application.builder().token(TOKEN).post_init(_post_init).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("admin", admin_handler))
     app.add_handler(CommandHandler("ai_logs", ai_logs_handler))
