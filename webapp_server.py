@@ -238,22 +238,48 @@ async def api_booking(request):
 # ── Ishga tushirish ──
 
 STATIC_DIR = os.path.dirname(os.path.abspath(__file__))
-STATIC_FILES = {  # faqat shu fayllar beriladi (bot.py, data va boshqalar emas)
-    "cover.jpg": "image/jpeg",
-    "emblem.webp": "image/webp",
-    "splash.gif": "image/gif",
+# Har bir rasm uchun mumkin bo'lgan fayl nomlari (GitHub'ga boshqacha nom bilan yuklansa ham topiladi).
+# Faqat shu ro'yxatdagilar beriladi — bot.py, data va boshqa fayllar emas.
+STATIC_FILES = {
+    "cover.jpg": ["cover.jpg", "cover.jpg.png", "cover.png", "cover.jpeg", "cover.jpg.jpg", "cover.webp"],
+    "emblem.webp": ["emblem.webp", "emblem.webp.jpg", "emblem.png", "emblem.jpg", "emblem.webp.png", "logo.png", "logo.jpg"],
+    "splash.gif": ["splash.gif", "splash.gif.gif", "splash_bg.gif"],
 }
+_resolved = {}
+
+
+def _sniff_type(path):
+    with open(path, "rb") as f:
+        head = f.read(12)
+    if head.startswith(b"\x89PNG"):
+        return "image/png"
+    if head.startswith(b"\xff\xd8"):
+        return "image/jpeg"
+    if head.startswith(b"GIF8"):
+        return "image/gif"
+    if head[:4] == b"RIFF" and head[8:12] == b"WEBP":
+        return "image/webp"
+    return "application/octet-stream"
+
+
+def _resolve_static(name):
+    if name in _resolved and os.path.exists(_resolved[name][0]):
+        return _resolved[name]
+    for cand in STATIC_FILES.get(name, []):
+        path = os.path.join(STATIC_DIR, cand)
+        if os.path.isfile(path):
+            _resolved[name] = (path, _sniff_type(path))
+            return _resolved[name]
+    return None
 
 
 async def static_file(request):
-    name = request.match_info["name"]
-    if name not in STATIC_FILES:
+    found = _resolve_static(request.match_info["name"])
+    if not found:
         raise web.HTTPNotFound()
-    path = os.path.join(STATIC_DIR, name)
-    if not os.path.exists(path):
-        raise web.HTTPNotFound()
+    path, ctype = found
     resp = web.FileResponse(path)
-    resp.content_type = STATIC_FILES[name]
+    resp.content_type = ctype
     resp.headers["Cache-Control"] = "public, max-age=604800"
     return resp
 
