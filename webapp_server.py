@@ -3,6 +3,7 @@ Ergash-Ota Mini App — web server (bot bilan bitta jarayonda ishlaydi).
 
 Marshrutlar:
   GET  /                                   -> webapp.html (Mini App sahifasi)
+  GET  /static/{name}                      -> muqova, logo, splash foni (faqat ruxsat etilganlar)
   GET  /api/content                        -> xonalar, narxlar, diagnostika ro'yxatlari
   GET  /api/photo/korpus/{kid}/{n}         -> korpus rasmi (Telegram'dan proksi)
   GET  /api/photo/xona/{kid}/{xi}/{n}      -> xona rasmi (Telegram'dan proksi)
@@ -236,9 +237,31 @@ async def api_booking(request):
 
 # ── Ishga tushirish ──
 
+STATIC_DIR = os.path.dirname(os.path.abspath(__file__))
+STATIC_FILES = {  # faqat shu fayllar beriladi (bot.py, data va boshqalar emas)
+    "cover.jpg": "image/jpeg",
+    "emblem.webp": "image/webp",
+    "splash.gif": "image/gif",
+}
+
+
+async def static_file(request):
+    name = request.match_info["name"]
+    if name not in STATIC_FILES:
+        raise web.HTTPNotFound()
+    path = os.path.join(STATIC_DIR, name)
+    if not os.path.exists(path):
+        raise web.HTTPNotFound()
+    resp = web.FileResponse(path)
+    resp.content_type = STATIC_FILES[name]
+    resp.headers["Cache-Control"] = "public, max-age=604800"
+    return resp
+
+
 def build_app():
     app = web.Application(client_max_size=64 * 1024)
     app.router.add_get("/", index)
+    app.router.add_get("/static/{name}", static_file)
     app.router.add_get("/api/content", api_content)
     app.router.add_get(r"/api/photo/korpus/{kid}/{n:\d+}", api_photo_korpus)
     app.router.add_get(r"/api/photo/xona/{kid}/{xi:\d+}/{n:\d+}", api_photo_xona)

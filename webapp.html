@@ -11,9 +11,11 @@
     --bg2: var(--tg-theme-secondary-bg-color, #f2f3f5);
     --text: var(--tg-theme-text-color, #16181c);
     --hint: var(--tg-theme-hint-color, #7d8590);
-    --link: var(--tg-theme-link-color, #1f7a5a);
-    --btn: var(--tg-theme-button-color, #1f7a5a);
-    --btn-text: var(--tg-theme-button-text-color, #ffffff);
+    --link: #2f6b3c;
+    --btn: #2f6b3c;            /* klinika yashil rangi (logodan) */
+    --btn-text: #ffffff;
+    --brand-dark: #1d4a2a;
+    --gold: #8a7550;
     --card: var(--tg-theme-section-bg-color, var(--bg));
     --line: color-mix(in srgb, var(--hint) 22%, transparent);
     --radius: 14px;
@@ -22,10 +24,29 @@
   html, body { margin: 0; background: var(--bg2); color: var(--text);
     font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { padding-bottom: 24px; }
-  header { padding: 16px 16px 8px; }
-  header h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.2px; }
-  header p { margin: 2px 0 0; color: var(--hint); font-size: 13px; }
-  .tabs { position: sticky; top: 0; z-index: 5; display: flex; gap: 6px; padding: 8px 12px;
+  /* ── Muqova (klinika binosi) ── */
+  .hero { position: relative; height: 210px; background: #cfe0d3 url("static/cover.jpg") center 40% / cover no-repeat;
+    border-radius: 0 0 22px 22px; overflow: hidden; }
+  .hero::after { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(10,35,18,.78) 100%); }
+  .hero-in { position: absolute; left: 16px; right: 16px; bottom: 14px; z-index: 1; display: flex; align-items: center; gap: 12px; }
+  .badge { width: 58px; height: 58px; border-radius: 50%; background: #fbfaf6; display: grid; place-items: center;
+    box-shadow: 0 4px 14px rgba(0,0,0,.25); flex: none; }
+  .badge img { width: 44px; height: 44px; object-fit: contain; }
+  .hero h1 { margin: 0; color: #fff; font: 700 21px/1.15 Georgia, "Times New Roman", serif; letter-spacing: .2px;
+    text-shadow: 0 1px 6px rgba(0,0,0,.35); }
+  .hero p { margin: 3px 0 0; color: rgba(255,255,255,.88); font-size: 13px; }
+
+  /* ── Splash: klinika logosi GIF animatsiyasi (bir marta o'ynaydi) ── */
+  #splash { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden;
+    background: #d8e9d9; transition: opacity .6s ease, visibility .6s; }
+  #splash.hide { opacity: 0; visibility: hidden; }
+  #splash .blur { position: absolute; inset: -40px; background: center / cover no-repeat; filter: blur(28px) saturate(1.1);
+    transform: scale(1.15); }
+  #splash img { position: relative; width: 100%; max-width: 640px; height: auto; display: block;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 86%, transparent 100%);
+            mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 86%, transparent 100%); }
+  .tabs { position: sticky; top: 0; z-index: 5; display: flex; gap: 6px; padding: 12px 12px 8px;
     background: var(--bg2); }
   .tab { flex: 1; border: 0; border-radius: 10px; padding: 9px 4px; font: inherit; font-size: 14px;
     font-weight: 600; background: var(--card); color: var(--text); cursor: pointer; }
@@ -90,16 +111,40 @@
 </style>
 </head>
 <body>
-<header>
-  <h1 id="hTitle">Ergash-Ota Klinikasi</h1>
-  <p id="hSub"></p>
+<div id="splash" aria-hidden="true">
+  <div class="blur" style="background-image:url('static/splash.gif')"></div>
+  <img id="splashImg" src="static/splash.gif" alt="">
+</div>
+<header class="hero">
+  <div class="hero-in">
+    <div class="badge"><img src="static/emblem.webp" alt=""></div>
+    <div><h1 id="hTitle">Ergash-Ota Klinikasi</h1><p id="hSub"></p></div>
+  </div>
 </header>
 <nav class="tabs" id="tabs"></nav>
 <main id="view"><div class="center">…</div></main>
 
 <script>
 const tg = window.Telegram && window.Telegram.WebApp;
-if (tg) { tg.ready(); tg.expand(); }
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#d8e9d9"); tg.setBackgroundColor("#d8e9d9"); } catch (e) {} }
+
+// ── Splash: GIF bir marta o'ynaydi (~5.6 s), ma'lumot ham yuklangach yopiladi ──
+const SPLASH_GIF_MS = 5800;              // GIF davomiyligi + oxirgi kadrda qisqa to'xtash
+let splashStart = Date.now();
+let splashDone = false, gifEnded = false, dataReady = false;
+const splashImg = document.getElementById("splashImg");
+function armGifTimer() { splashStart = Date.now(); setTimeout(() => { gifEnded = true; maybeHideSplash(); }, SPLASH_GIF_MS); }
+if (splashImg.complete) armGifTimer(); else { splashImg.onload = armGifTimer; splashImg.onerror = () => { gifEnded = true; maybeHideSplash(); }; }
+function maybeHideSplash() { if (gifEnded && dataReady) hideSplash(); }
+function hideSplash() {
+  if (splashDone) return; splashDone = true;
+  const el = document.getElementById("splash");
+  el.classList.add("hide");
+  setTimeout(() => el.remove(), 700);
+  try { tg && tg.setHeaderColor("bg_color"); tg && tg.setBackgroundColor("secondary_bg_color"); } catch (e) {}
+}
+document.getElementById("splash").addEventListener("click", hideSplash);   // bosilsa — o'tkazib yuborish
+setTimeout(hideSplash, 10000);          // internet sekin bo'lsa ham 10 soniyadan keyin yopiladi
 
 const qs = new URLSearchParams(location.search);
 let LANG = qs.get("lang") || (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || "uz";
@@ -195,7 +240,7 @@ function setMain(text, onClick) {
   tg.MainButton.offClick(tg.MainButton.__h || (() => {}));
   if (!text) { tg.MainButton.hide(); return; }
   tg.MainButton.__h = onClick;
-  tg.MainButton.setParams({ text, is_visible: true, is_active: true });
+  tg.MainButton.setParams({ text, is_visible: true, is_active: true, color: "#2f6b3c", text_color: "#ffffff" });
   tg.MainButton.onClick(onClick);
 }
 
@@ -430,8 +475,10 @@ function renderDiag(q = "") {
     const start = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || qs.get("tab");
     if (["rooms", "calc", "diag"].includes(start)) S.tab = start;
     render();
+    dataReady = true; maybeHideSplash();
   } catch (e) {
     view.innerHTML = `<div class="center">${esc(T.loadErr)}</div>`;
+    hideSplash();
   }
 })();
 </script>
