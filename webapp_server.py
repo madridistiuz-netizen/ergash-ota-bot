@@ -98,6 +98,8 @@ async def api_content(request):
                 "foreign_adult": x.get("foreign_adult", ""), "foreign_child": x.get("foreign_child", ""),
                 "description": {lg: x.get(f"description_{lg}", "") for lg in ("uz", "ru", "kz")},
                 "photos": len(x.get("photos", [])),
+                # Narx yashirilgan: Mini App narx o'rniga "administrator orqali" yozuvini ko'rsatadi
+                "narx_admin": bool(x.get("narx_admin")) or not str(x.get("uz_adult", "")).strip(),
             })
         korpuslar.append({
             "id": k.get("id"), "emoji": k.get("emoji", ""),

@@ -105,6 +105,8 @@
   .btn { display: block; width: 100%; border: 0; border-radius: 12px; padding: 13px; font: inherit; font-weight: 650;
     background: var(--btn); color: var(--btn-text); cursor: pointer; margin-top: 12px; }
   .btn.ghost { background: var(--bg2); color: var(--link); }
+  a.btn { text-align: center; text-decoration: none; }
+  .ask { color: var(--btn); font-weight: 650; }
   .center { text-align: center; padding: 40px 16px; color: var(--hint); }
   .ok { font-size: 48px; }
   .err { color: #d14343; font-size: 13px; margin-top: 8px; }
@@ -162,7 +164,7 @@ const T = {
     close: "Yopish", search: "Qidirish…", needName: "Ismni kiriting", needPhone: "Telefon raqamini to'liq kiriting",
     needDate: "Sanani tanlang", fail: "Yuborilmadi. Qayta urinib ko'ring yoki operatorga qo'ng'iroq qiling.",
     openTg: "Arizani yuborish uchun ilovani Telegram ichida oching.", loadErr: "Ma'lumot yuklanmadi. Qayta oching.",
-    priceUz: "O'zbekiston fuqarolari", priceFor: "Chet el fuqarolari", summary: "Ariza" },
+    priceUz: "O'zbekiston fuqarolari", priceFor: "Chet el fuqarolari", summary: "Ariza", askAdmin: "Narxi — administrator orqali", callAdmin: "Administratorga qo'ng'iroq" },
   ru: { sub: "Каттакурган · Санаторий", rooms: "Палаты", calc: "Калькулятор", diag: "Диагностика",
     cit: "Гражданство", citUz: "Узбекистан", citFor: "Иностранцы", age: "Возраст", adult: "Взрослые", child: "Дети (до 10 лет)",
     room: "Тип палаты", days: "Срок лечения (дней)", other: "Другой", people: "Количество пациентов", person: "чел.", day: "дн.",
@@ -174,7 +176,7 @@ const T = {
     close: "Закрыть", search: "Поиск…", needName: "Введите имя", needPhone: "Введите полный номер телефона",
     needDate: "Выберите дату", fail: "Не отправлено. Попробуйте ещё раз или позвоните оператору.",
     openTg: "Чтобы отправить заявку, откройте приложение в Telegram.", loadErr: "Не удалось загрузить данные. Откройте заново.",
-    priceUz: "Граждане Узбекистана", priceFor: "Иностранные граждане", summary: "Заявка" },
+    priceUz: "Граждане Узбекистана", priceFor: "Иностранные граждане", summary: "Заявка", askAdmin: "Цена — у администратора", callAdmin: "Позвонить администратору" },
   kz: { sub: "Каттақурғон · Санаторий", rooms: "Палаталар", calc: "Калькулятор", diag: "Диагностика",
     cit: "Азаматтық", citUz: "Өзбекстан", citFor: "Шетелдік", age: "Жас санаты", adult: "Ересектер", child: "Балалар (10 жасқа дейін)",
     room: "Палата түрі", days: "Емдеу мерзімі (күн)", other: "Басқа", people: "Науқастар саны", person: "адам", day: "күн",
@@ -186,7 +188,7 @@ const T = {
     close: "Жабу", search: "Іздеу…", needName: "Атыңызды енгізіңіз", needPhone: "Телефон нөмірін толық енгізіңіз",
     needDate: "Күнді таңдаңыз", fail: "Жіберілмеді. Қайталап көріңіз немесе операторға қоңырау шалыңыз.",
     openTg: "Өтінім жіберу үшін қосымшаны Telegram ішінде ашыңыз.", loadErr: "Деректер жүктелмеді. Қайта ашыңыз.",
-    priceUz: "Өзбекстан азаматтары", priceFor: "Шетел азаматтары", summary: "Өтінім" },
+    priceUz: "Өзбекстан азаматтары", priceFor: "Шетел азаматтары", summary: "Өтінім", askAdmin: "Бағасы — әкімшіден", callAdmin: "Әкімшіге қоңырау шалу" },
 }[LANG];
 
 // Botdagi kalkulyator bilan bir xil matnlar (narx >= 340 000 bo'lsa MRT ham kiradi)
@@ -253,7 +255,7 @@ function render() {
 
 // ── XONALAR ──
 function minPrice(k) {
-  const vals = k.xonalar.map(x => num(x[`${S.cit}_adult`])).filter(Boolean);
+  const vals = k.xonalar.filter(x => !x.narx_admin).map(x => num(x[`${S.cit}_adult`])).filter(Boolean);
   return vals.length ? Math.min(...vals) : 0;
 }
 function renderKorpuslar() {
@@ -286,12 +288,14 @@ function renderKorpus(ki) {
       ${x.photos ? `<img class="thumb" loading="lazy" src="api/photo/xona/${encodeURIComponent(k.id)}/${x.idx}/0" alt="">` : `<div class="noimg">🛏</div>`}
       <div class="grow"><div class="title">${esc(x.nom)}</div>
         <div class="sub">${esc(x.kishi)} ${T.person}</div>
-        <div class="price">${esc(x[`${S.cit}_adult`])} ${T.som}</div></div>
+        ${x.narx_admin ? `<div class="ask">💬 ${esc(T.askAdmin)}</div>` : `<div class="price">${esc(x[`${S.cit}_adult`])} ${T.som}</div>`}</div>
       <div class="chev">›</div>
     </div>`).join("");
   bindCit(() => renderKorpus(ki));
   view.querySelectorAll("[data-x]").forEach(el => el.onclick = () => { haptic(); push(() => renderXona(ki, +el.dataset.x)); });
 }
+function fmtPhone(p) { const d = String(p).replace(/\D/g, ""); return d.length === 12 ? `+${d.slice(0,3)} ${d.slice(3,5)} ${d.slice(5,8)} ${d.slice(8,10)} ${d.slice(10)}` : p; }
+function phones() { const c = (C && C.contacts) || {}; return [c.phone1, c.phone2].filter(Boolean); }
 function calcIndexFor(kid, xi) {
   return rooms().findIndex(r => r.korpus_id === kid && r.xona_idx === xi);
 }
@@ -304,6 +308,8 @@ function renderXona(ki, xi) {
     <div class="card">
       ${pics ? `<div class="gallery">${pics}</div>` : ""}
       <div class="title">${esc(x.nom)} · ${esc(x.kishi)} ${T.person}</div>
+      ${x.narx_admin ? `<div class="ask" style="margin-top:8px">💬 ${esc(T.askAdmin)}</div>
+      ${phones().map(p => `<a class="btn" href="tel:${esc(p.replace(/\s/g, ""))}">📞 ${esc(fmtPhone(p))}</a>`).join("")}` : `
       <table class="ptable">
         <tr><td colspan="2" class="sub">${esc(T.priceUz)} · ${esc(T.perDay)}</td></tr>
         <tr><td>${esc(T.adult)}</td><td>${esc(x.uz_adult)} ${T.som}</td></tr>
@@ -311,7 +317,7 @@ function renderXona(ki, xi) {
         <tr><td colspan="2" class="sub">${esc(T.priceFor)}</td></tr>
         <tr><td>${esc(T.adult)}</td><td>${esc(x.foreign_adult)} ${T.som}</td></tr>
         <tr><td>${esc(T.child)}</td><td>${esc(x.foreign_child)} ${T.som}</td></tr>
-      </table>
+      </table>`}
     </div>
     <div class="card desc">${desc ? md(desc) : `<span class="sub">${esc(T.noDesc)}</span>`}</div>`;
   const ci = calcIndexFor(k.id, xi);
