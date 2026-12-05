@@ -36,6 +36,32 @@
   .hero h1 { margin: 0; color: #fff; font: 700 21px/1.15 Georgia, "Times New Roman", serif; letter-spacing: .2px;
     text-shadow: 0 1px 6px rgba(0,0,0,.35); }
   .hero p { margin: 3px 0 0; color: rgba(255,255,255,.88); font-size: 13px; }
+  .lang { position: absolute; top: 12px; right: 12px; z-index: 2; display: flex; gap: 2px; padding: 3px;
+    background: rgba(12,30,18,.45); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-radius: 20px; }
+  .lang button { border: 0; background: transparent; color: rgba(255,255,255,.85); font: 700 12px/1 inherit;
+    letter-spacing: .5px; padding: 7px 10px; border-radius: 16px; cursor: pointer; }
+  .lang button.on { background: #fff; color: var(--brand-dark); }
+
+  /* ── Rasmni katta ko'rish (lightbox) ── */
+  #lb { position: fixed; inset: 0; z-index: 200; background: #000; display: none; flex-direction: column; }
+  #lb.open { display: flex; }
+  .lb-track { flex: 1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .lb-track::-webkit-scrollbar { display: none; }
+  .lb-track.locked { overflow-x: hidden; }
+  .lb-slide { flex: none; width: 100vw; height: 100%; display: grid; place-items: center; overflow: hidden;
+    scroll-snap-align: center; touch-action: pan-x; }
+  .lb-slide.zoomed { touch-action: none; }
+  .lb-slide img { max-width: 100%; max-height: 100%; object-fit: contain; transform-origin: 0 0; user-select: none;
+    -webkit-user-drag: none; will-change: transform; }
+  .lb-top { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 14px; color: #fff; z-index: 1; font-size: 14px; pointer-events: none; }
+  .lb-top button { pointer-events: auto; width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(255,255,255,.16);
+    color: #fff; font-size: 18px; cursor: pointer; }
+  .lb-hint { position: absolute; bottom: 16px; left: 0; right: 0; text-align: center; color: rgba(255,255,255,.6); font-size: 12px;
+    pointer-events: none; }
+  .gallery img, .kgal img { cursor: zoom-in; }
+  .kgal { display: flex; gap: 8px; overflow-x: auto; margin: 0 -12px 10px; padding: 0 12px; scrollbar-width: none; }
+  .kgal img { width: 44%; aspect-ratio: 4/3; object-fit: cover; border-radius: 12px; background: var(--bg2); flex: none; }
 
   /* ── Splash: klinika logosi GIF animatsiyasi (bir marta o'ynaydi) ── */
   #splash { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden;
@@ -118,11 +144,17 @@
   <img id="splashImg" src="static/splash.gif" alt="">
 </div>
 <header class="hero">
+  <div class="lang" id="langSw"></div>
   <div class="hero-in">
     <div class="badge"><img src="static/emblem.webp" alt=""></div>
     <div><h1 id="hTitle">Ergash-Ota Klinikasi</h1><p id="hSub"></p></div>
   </div>
 </header>
+<div id="lb" aria-hidden="true">
+  <div class="lb-top"><span id="lbCount"></span><button id="lbClose" aria-label="close">✕</button></div>
+  <div class="lb-track" id="lbTrack"></div>
+  <div class="lb-hint" id="lbHint"></div>
+</div>
 <nav class="tabs" id="tabs"></nav>
 <main id="view"><div class="center">…</div></main>
 
@@ -149,10 +181,11 @@ document.getElementById("splash").addEventListener("click", hideSplash);   // bo
 setTimeout(hideSplash, 10000);          // internet sekin bo'lsa ham 10 soniyadan keyin yopiladi
 
 const qs = new URLSearchParams(location.search);
-let LANG = qs.get("lang") || (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || "uz";
-if (!["uz", "ru", "kz"].includes(LANG)) LANG = LANG === "kk" ? "kz" : "uz";
+function savedLang() { try { return localStorage.getItem("ergash_lang"); } catch (e) { return null; } }
+let LANG = savedLang() || qs.get("lang") || (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || "uz";
+if (!["uz", "ru", "kz"].includes(LANG)) LANG = LANG === "kk" ? "kz" : LANG === "ru" ? "ru" : "uz";
 
-const T = {
+const I18N = {
   uz: { sub: "Kattaqo'rg'on · Sanatoriy", rooms: "Xonalar", calc: "Kalkulyator", diag: "Diagnostika",
     cit: "Fuqarolik", citUz: "O'zbekiston", citFor: "Chet el", age: "Yosh toifasi", adult: "Kattalar", child: "Bolalar (10 yoshgacha)",
     room: "Xona turi", days: "Davolanish muddati (kun)", other: "Boshqa", people: "Bemorlar soni", person: "kishi", day: "kun",
@@ -164,7 +197,7 @@ const T = {
     close: "Yopish", search: "Qidirish…", needName: "Ismni kiriting", needPhone: "Telefon raqamini to'liq kiriting",
     needDate: "Sanani tanlang", fail: "Yuborilmadi. Qayta urinib ko'ring yoki operatorga qo'ng'iroq qiling.",
     openTg: "Arizani yuborish uchun ilovani Telegram ichida oching.", loadErr: "Ma'lumot yuklanmadi. Qayta oching.",
-    priceUz: "O'zbekiston fuqarolari", priceFor: "Chet el fuqarolari", summary: "Ariza", askAdmin: "Narxi — administrator orqali", callAdmin: "Administratorga qo'ng'iroq" },
+    priceUz: "O'zbekiston fuqarolari", priceFor: "Chet el fuqarolari", summary: "Ariza", zoomHint: "Yaqinlashtirish: ikki barmoq yoki ikki marta bosing", askAdmin: "Narxi — administrator orqali", callAdmin: "Administratorga qo'ng'iroq" },
   ru: { sub: "Каттакурган · Санаторий", rooms: "Палаты", calc: "Калькулятор", diag: "Диагностика",
     cit: "Гражданство", citUz: "Узбекистан", citFor: "Иностранцы", age: "Возраст", adult: "Взрослые", child: "Дети (до 10 лет)",
     room: "Тип палаты", days: "Срок лечения (дней)", other: "Другой", people: "Количество пациентов", person: "чел.", day: "дн.",
@@ -176,7 +209,7 @@ const T = {
     close: "Закрыть", search: "Поиск…", needName: "Введите имя", needPhone: "Введите полный номер телефона",
     needDate: "Выберите дату", fail: "Не отправлено. Попробуйте ещё раз или позвоните оператору.",
     openTg: "Чтобы отправить заявку, откройте приложение в Telegram.", loadErr: "Не удалось загрузить данные. Откройте заново.",
-    priceUz: "Граждане Узбекистана", priceFor: "Иностранные граждане", summary: "Заявка", askAdmin: "Цена — у администратора", callAdmin: "Позвонить администратору" },
+    priceUz: "Граждане Узбекистана", priceFor: "Иностранные граждане", summary: "Заявка", zoomHint: "Увеличить: двумя пальцами или двойным нажатием", askAdmin: "Цена — у администратора", callAdmin: "Позвонить администратору" },
   kz: { sub: "Каттақурғон · Санаторий", rooms: "Палаталар", calc: "Калькулятор", diag: "Диагностика",
     cit: "Азаматтық", citUz: "Өзбекстан", citFor: "Шетелдік", age: "Жас санаты", adult: "Ересектер", child: "Балалар (10 жасқа дейін)",
     room: "Палата түрі", days: "Емдеу мерзімі (күн)", other: "Басқа", people: "Науқастар саны", person: "адам", day: "күн",
@@ -188,8 +221,9 @@ const T = {
     close: "Жабу", search: "Іздеу…", needName: "Атыңызды енгізіңіз", needPhone: "Телефон нөмірін толық енгізіңіз",
     needDate: "Күнді таңдаңыз", fail: "Жіберілмеді. Қайталап көріңіз немесе операторға қоңырау шалыңыз.",
     openTg: "Өтінім жіберу үшін қосымшаны Telegram ішінде ашыңыз.", loadErr: "Деректер жүктелмеді. Қайта ашыңыз.",
-    priceUz: "Өзбекстан азаматтары", priceFor: "Шетел азаматтары", summary: "Өтінім", askAdmin: "Бағасы — әкімшіден", callAdmin: "Әкімшіге қоңырау шалу" },
-}[LANG];
+    priceUz: "Өзбекстан азаматтары", priceFor: "Шетел азаматтары", summary: "Өтінім", zoomHint: "Үлкейту: екі саусақпен немесе екі рет басыңыз", askAdmin: "Бағасы — әкімшіден", callAdmin: "Әкімшіге қоңырау шалу" },
+};
+let T = I18N[LANG];
 
 // Botdagi kalkulyator bilan bir xil matnlar (narx >= 340 000 bo'lsa MRT ham kiradi)
 const INCLUDED = {
@@ -216,7 +250,28 @@ const fmt = n => n.toLocaleString("ru-RU").replace(/,/g, " ");
 const haptic = () => { try { tg && tg.HapticFeedback.selectionChanged(); } catch (e) {} };
 const rooms = () => (S.cit === "uz" ? C.rooms_uz : C.rooms_foreign) || [];
 
+document.documentElement.lang = LANG;
 document.getElementById("hSub").textContent = T.sub;
+
+// ── Til almashtirish (ilova ichida) ──
+function renderLangSwitch() {
+  document.getElementById("langSw").innerHTML = ["uz", "ru", "kz"].map(l =>
+    `<button data-l="${l}" class="${l === LANG ? "on" : ""}">${l.toUpperCase()}</button>`).join("");
+}
+document.getElementById("langSw").addEventListener("click", e => {
+  const b = e.target.closest("[data-l]"); if (!b || b.dataset.l === LANG) return;
+  haptic();
+  LANG = b.dataset.l; T = I18N[LANG];
+  try { localStorage.setItem("ergash_lang", LANG); } catch (x) {}
+  document.documentElement.lang = LANG;
+  document.getElementById("hSub").textContent = T.sub;
+  renderLangSwitch();
+  if (!C) return;
+  renderTabs();
+  const top = S.stack[S.stack.length - 1];
+  top ? top() : render();
+});
+renderLangSwitch();
 
 function renderTabs() {
   const tabs = [["rooms", T.rooms], ["calc", T.calc], ["diag", T.diag]];
@@ -230,10 +285,10 @@ document.getElementById("tabs").addEventListener("click", e => {
 
 // ── Navigatsiya (Telegram BackButton bilan) ──
 function push(fn) { S.stack.push(fn); fn(); syncChrome(); window.scrollTo(0, 0); }
-function back() { S.stack.pop(); const top = S.stack[S.stack.length - 1]; top ? top() : render(); syncChrome(); }
+function back() { if (lbOpen) return closeLightbox(); S.stack.pop(); const top = S.stack[S.stack.length - 1]; top ? top() : render(); syncChrome(); }
 function syncChrome() {
   if (!tg) return;
-  S.stack.length ? tg.BackButton.show() : tg.BackButton.hide();
+  (S.stack.length || lbOpen) ? tg.BackButton.show() : tg.BackButton.hide();
 }
 if (tg) tg.BackButton.onClick(back);
 
@@ -282,7 +337,10 @@ function bindCit(rerender) {
 function renderKorpus(ki) {
   setMain(null);
   const k = C.korpuslar[ki];
-  view.innerHTML = `<div class="h2">${esc(k.emoji)} ${esc(k.name[LANG] || k.name.uz)}</div>` + citSeg() +
+  const kpics = Array.from({ length: k.photos }, (_, n) => `api/photo/korpus/${encodeURIComponent(k.id)}/${n}`);
+  view.innerHTML = `<div class="h2">${esc(k.emoji)} ${esc(k.name[LANG] || k.name.uz)}</div>` +
+    (kpics.length ? `<div class="kgal">${kpics.map((u, n) => `<img loading="lazy" data-lb="${n}" src="${u}" alt="">`).join("")}</div>` : "") +
+    citSeg() +
     k.xonalar.map(x => `
     <div class="card tap row" data-x="${x.idx}">
       ${x.photos ? `<img class="thumb" loading="lazy" src="api/photo/xona/${encodeURIComponent(k.id)}/${x.idx}/0" alt="">` : `<div class="noimg">🛏</div>`}
@@ -292,6 +350,7 @@ function renderKorpus(ki) {
       <div class="chev">›</div>
     </div>`).join("");
   bindCit(() => renderKorpus(ki));
+  bindLightbox(view.querySelector(".kgal"), kpics);
   view.querySelectorAll("[data-x]").forEach(el => el.onclick = () => { haptic(); push(() => renderXona(ki, +el.dataset.x)); });
 }
 function fmtPhone(p) { const d = String(p).replace(/\D/g, ""); return d.length === 12 ? `+${d.slice(0,3)} ${d.slice(3,5)} ${d.slice(5,8)} ${d.slice(8,10)} ${d.slice(10)}` : p; }
@@ -302,7 +361,7 @@ function calcIndexFor(kid, xi) {
 function renderXona(ki, xi) {
   const k = C.korpuslar[ki], x = k.xonalar[xi];
   const pics = Array.from({ length: x.photos }, (_, n) =>
-    `<img loading="lazy" src="api/photo/xona/${encodeURIComponent(k.id)}/${xi}/${n}" alt="">`).join("");
+    `<img loading="lazy" data-lb="${n}" src="api/photo/xona/${encodeURIComponent(k.id)}/${xi}/${n}" alt="">`).join("");
   const desc = x.description[LANG] || x.description.uz;
   view.innerHTML = `
     <div class="card">
@@ -320,8 +379,101 @@ function renderXona(ki, xi) {
       </table>`}
     </div>
     <div class="card desc">${desc ? md(desc) : `<span class="sub">${esc(T.noDesc)}</span>`}</div>`;
+  bindLightbox(view.querySelector(".gallery"), Array.from({ length: x.photos }, (_, n) => `api/photo/xona/${encodeURIComponent(k.id)}/${xi}/${n}`));
   const ci = calcIndexFor(k.id, xi);
   setMain(ci >= 0 ? T.calcThis : null, () => { S.room = calcIndexFor(k.id, xi); S.stack = []; S.tab = "calc"; render(); });
+}
+
+// ── RASMNI KATTA KO'RISH: chapga-o'ngga surish, ikki barmoq bilan yaqinlashtirish, ikki marta bosish ──
+let lbOpen = false, lbMainWasVisible = false;
+const lb = document.getElementById("lb"), lbTrack = document.getElementById("lbTrack");
+function bindLightbox(container, urls) {
+  if (!container || !urls.length) return;
+  container.addEventListener("click", e => {
+    const im = e.target.closest("[data-lb]"); if (im) openLightbox(urls, +im.dataset.lb);
+  });
+}
+function openLightbox(urls, start) {
+  haptic();
+  lbTrack.innerHTML = urls.map(u => `<div class="lb-slide"><img src="${u}" alt="" draggable="false"></div>`).join("");
+  document.getElementById("lbHint").textContent = T.zoomHint;
+  lb.classList.add("open"); lbOpen = true; document.body.style.overflow = "hidden";
+  lbTrack.querySelectorAll(".lb-slide").forEach(enableZoom);
+  requestAnimationFrame(() => { lbTrack.scrollLeft = start * lbTrack.clientWidth; updateLbCount(); });
+  if (tg) { lbMainWasVisible = tg.MainButton.isVisible; tg.MainButton.hide(); }
+  syncChrome();
+  setTimeout(() => { const h = document.getElementById("lbHint"); if (h) h.textContent = ""; }, 2500);
+}
+function closeLightbox() {
+  lb.classList.remove("open"); lbOpen = false; document.body.style.overflow = "";
+  lbTrack.innerHTML = "";
+  if (tg && lbMainWasVisible) tg.MainButton.show();
+  syncChrome();
+}
+function updateLbCount() {
+  const n = lbTrack.children.length, i = Math.round(lbTrack.scrollLeft / Math.max(1, lbTrack.clientWidth));
+  document.getElementById("lbCount").textContent = n > 1 ? `${i + 1} / ${n}` : "";
+}
+lbTrack.addEventListener("scroll", updateLbCount, { passive: true });
+document.getElementById("lbClose").onclick = closeLightbox;
+document.addEventListener("keydown", e => { if (lbOpen && e.key === "Escape") closeLightbox(); });
+
+function enableZoom(slide) {
+  const img = slide.querySelector("img");
+  let s = 1, x = 0, y = 0;                 // masshtab va siljish
+  let pinch = null, pan = null, lastTap = 0;
+  const apply = () => {
+    img.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+    const z = s > 1.01; slide.classList.toggle("zoomed", z); lbTrack.classList.toggle("locked", z);
+  };
+  const base = () => { const r = img.getBoundingClientRect(); return { w: r.width / s, h: r.height / s, l: r.left - x, t: r.top - y }; };
+  const clamp = () => {
+    if (s <= 1) { s = 1; x = 0; y = 0; return; }
+    const b = base(), sw = slide.clientWidth, sh = slide.clientHeight;
+    const W = b.w * s, H = b.h * s, ox = b.l - slide.getBoundingClientRect().left, oy = b.t - slide.getBoundingClientRect().top;
+    // rasm chetlari ekrandan uzoqqa ketib qolmasin
+    const minX = W > sw ? sw - W - ox : (sw - W) / 2 - ox, maxX = W > sw ? -ox : (sw - W) / 2 - ox;
+    const minY = H > sh ? sh - H - oy : (sh - H) / 2 - oy, maxY = H > sh ? -oy : (sh - H) / 2 - oy;
+    x = Math.min(maxX, Math.max(minX, x)); y = Math.min(maxY, Math.max(minY, y));
+  };
+  // (cx, cy) nuqtasi joyida qolgan holda masshtabni o'zgartirish
+  const zoomAt = (ns, cx, cy) => {
+    const b = base(); ns = Math.min(4, Math.max(1, ns));
+    const px = (cx - b.l - x) / s, py = (cy - b.t - y) / s;
+    x = cx - b.l - px * ns; y = cy - b.t - py * ns; s = ns; clamp(); apply();
+  };
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  const mid = t => [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2];
+
+  slide.addEventListener("touchstart", e => {
+    if (e.touches.length === 2) {
+      pinch = { d: dist(e.touches), s, m: mid(e.touches) }; pan = null;
+    } else if (e.touches.length === 1) {
+      const now = Date.now(), tc = e.touches[0];
+      if (now - lastTap < 300) {            // ikki marta bosish
+        e.preventDefault(); s > 1.01 ? (s = 1, clamp(), apply()) : zoomAt(2.5, tc.clientX, tc.clientY); lastTap = 0; return;
+      }
+      lastTap = now;
+      if (s > 1.01) pan = { x0: tc.clientX - x, y0: tc.clientY - y };
+    }
+  }, { passive: false });
+  slide.addEventListener("touchmove", e => {
+    if (pinch && e.touches.length === 2) {
+      e.preventDefault();
+      const m = mid(e.touches); zoomAt(pinch.s * dist(e.touches) / pinch.d, m[0], m[1]);
+    } else if (pan && e.touches.length === 1 && s > 1.01) {
+      e.preventDefault();
+      x = e.touches[0].clientX - pan.x0; y = e.touches[0].clientY - pan.y0; clamp(); apply();
+    }
+  }, { passive: false });
+  slide.addEventListener("touchend", e => {
+    if (e.touches.length < 2) pinch = null;
+    if (e.touches.length === 0) { pan = null; if (s < 1.05) { s = 1; clamp(); apply(); } }
+  });
+  // kompyuterda: ikki marta bosish va g'ildirak
+  slide.addEventListener("dblclick", e => { s > 1.01 ? (s = 1, clamp(), apply()) : zoomAt(2.5, e.clientX, e.clientY); });
+  slide.addEventListener("wheel", e => { e.preventDefault(); zoomAt(s * (e.deltaY < 0 ? 1.15 : 0.87), e.clientX, e.clientY); }, { passive: false });
+  slide.addEventListener("click", e => { if (e.target === slide && s <= 1.01) closeLightbox(); });   // qora fonni bosish — yopish
 }
 
 // ── KALKULYATOR ──
