@@ -309,8 +309,18 @@ function render() {
 }
 
 // ── XONALAR ──
+// Chet el fuqarolari: yashirilgan xonalarsiz, arzonidan qimmatiga; O'zbekiston: avvalgi tartib
+function roomsOf(k) {
+  if (S.cit !== "foreign") return k.xonalar;
+  return k.xonalar.filter(x => !x.foreign_hidden)
+    .map((x, i) => [x, i]).sort((a, b) => {
+      const pa = a[0].narx_admin ? Infinity : num(a[0].foreign_adult), pb = b[0].narx_admin ? Infinity : num(b[0].foreign_adult);
+      return pa - pb || a[1] - b[1];
+    }).map(p => p[0]);
+}
+const dispName = x => (S.cit === "foreign" && x.nom_foreign) ? x.nom_foreign : x.nom;
 function minPrice(k) {
-  const vals = k.xonalar.filter(x => !x.narx_admin).map(x => num(x[`${S.cit}_adult`])).filter(Boolean);
+  const vals = roomsOf(k).filter(x => !x.narx_admin).map(x => num(x[`${S.cit}_adult`])).filter(Boolean);
   return vals.length ? Math.min(...vals) : 0;
 }
 function renderKorpuslar() {
@@ -319,7 +329,7 @@ function renderKorpuslar() {
     <div class="card tap row" data-k="${i}">
       <div class="emoji">${esc(k.emoji || "🏥")}</div>
       <div class="grow"><div class="title">${esc(k.name[LANG] || k.name.uz)}</div>
-        <div class="sub">${k.xonalar.length} ${T.rooms_n} · ${fmt(minPrice(k))} ${T.som} ${T.from}</div></div>
+        <div class="sub">${roomsOf(k).length} ${T.rooms_n} · ${fmt(minPrice(k))} ${T.som} ${T.from}</div></div>
       <div class="chev">›</div>
     </div>`).join("");
   bindCit(renderKorpuslar);
@@ -341,10 +351,10 @@ function renderKorpus(ki) {
   view.innerHTML = `<div class="h2">${esc(k.emoji)} ${esc(k.name[LANG] || k.name.uz)}</div>` +
     (kpics.length ? `<div class="kgal">${kpics.map((u, n) => `<img loading="lazy" data-lb="${n}" src="${u}" alt="">`).join("")}</div>` : "") +
     citSeg() +
-    k.xonalar.map(x => `
+    roomsOf(k).map(x => `
     <div class="card tap row" data-x="${x.idx}">
       ${x.photos ? `<img class="thumb" loading="lazy" src="api/photo/xona/${encodeURIComponent(k.id)}/${x.idx}/0" alt="">` : `<div class="noimg">🛏</div>`}
-      <div class="grow"><div class="title">${esc(x.nom)}</div>
+      <div class="grow"><div class="title">${esc(dispName(x))}</div>
         <div class="sub">${esc(x.kishi)} ${T.person}</div>
         ${x.narx_admin ? `<div class="ask">💬 ${esc(T.askAdmin)}</div>` : `<div class="price">${esc(x[`${S.cit}_adult`])} ${T.som}</div>`}</div>
       <div class="chev">›</div>
@@ -362,20 +372,22 @@ function renderXona(ki, xi) {
   const k = C.korpuslar[ki], x = k.xonalar[xi];
   const pics = Array.from({ length: x.photos }, (_, n) =>
     `<img loading="lazy" data-lb="${n}" src="api/photo/xona/${encodeURIComponent(k.id)}/${xi}/${n}" alt="">`).join("");
-  const desc = x.description[LANG] || x.description.uz;
+  let desc = x.description[LANG] || x.description.uz;
+  // Chet elliklar uchun tavsif sarlavhasida ham yangi nom ("Urta miyona" o'rniga "Standart")
+  if (S.cit === "foreign" && x.nom_foreign && desc) {
+    const nl = desc.indexOf("\n");
+    desc = `🛏 *${x.nom_foreign} (${x.kishi} ${T.person})*` + (nl >= 0 ? desc.slice(nl) : "");
+  }
   view.innerHTML = `
     <div class="card">
       ${pics ? `<div class="gallery">${pics}</div>` : ""}
-      <div class="title">${esc(x.nom)} · ${esc(x.kishi)} ${T.person}</div>
+      <div class="title">${esc(dispName(x))} · ${esc(x.kishi)} ${T.person}</div>
       ${x.narx_admin ? `<div class="ask" style="margin-top:8px">💬 ${esc(T.askAdmin)}</div>
       ${phones().map(p => `<a class="btn" href="tel:${esc(p.replace(/\s/g, ""))}">📞 ${esc(fmtPhone(p))}</a>`).join("")}` : `
       <table class="ptable">
-        <tr><td colspan="2" class="sub">${esc(T.priceUz)} · ${esc(T.perDay)}</td></tr>
-        <tr><td>${esc(T.adult)}</td><td>${esc(x.uz_adult)} ${T.som}</td></tr>
-        <tr><td>${esc(T.child)}</td><td>${esc(x.uz_child)} ${T.som}</td></tr>
-        <tr><td colspan="2" class="sub">${esc(T.priceFor)}</td></tr>
-        <tr><td>${esc(T.adult)}</td><td>${esc(x.foreign_adult)} ${T.som}</td></tr>
-        <tr><td>${esc(T.child)}</td><td>${esc(x.foreign_child)} ${T.som}</td></tr>
+        <tr><td colspan="2" class="sub">${esc(S.cit === "foreign" ? T.priceFor : T.priceUz)} · ${esc(T.perDay)}</td></tr>
+        <tr><td>${esc(T.adult)}</td><td>${esc(x[`${S.cit}_adult`])} ${T.som}</td></tr>
+        <tr><td>${esc(T.child)}</td><td>${esc(x[`${S.cit}_child`])} ${T.som}</td></tr>
       </table>`}
     </div>
     <div class="card desc">${desc ? md(desc) : `<span class="sub">${esc(T.noDesc)}</span>`}</div>`;

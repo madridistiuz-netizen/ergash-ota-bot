@@ -100,6 +100,9 @@ async def api_content(request):
                 "photos": len(x.get("photos", [])),
                 # Narx yashirilgan: Mini App narx o'rniga "administrator orqali" yozuvini ko'rsatadi
                 "narx_admin": bool(x.get("narx_admin")) or not str(x.get("uz_adult", "")).strip(),
+                # Chet el fuqarolari uchun: yashirish va boshqa nom (masalan "Urta miyona" -> "Standart")
+                "foreign_hidden": bool(x.get("foreign_hidden")),
+                "nom_foreign": x.get("nom_foreign", ""),
             })
         korpuslar.append({
             "id": k.get("id"), "emoji": k.get("emoji", ""),

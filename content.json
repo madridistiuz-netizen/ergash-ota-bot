@@ -376,7 +376,8 @@
           "photos": [],
           "description_uz": "🛏 *Umumiy (Obshiy) xona sharoitlari*\n\n• 🏢 *Korpus:* Asosiy korpus\n• 👥 *Sig'imi:* 10 kishi uchun mo'ljallangan\n\n⚙️ *Xonada mavjud qulayliklar:*\n✅ 10 ta alohida qulay krovat\n✅ Har bir bemor uchun alohida tumba\n✅ Kiyimlar uchun kiyim osgich (veshalka)\n✅ Oyoq kiyimlar uchun maxsus stelaj\n✅ Yuqori tezlikdagi Wi-Fi hududi\n✅ Dam olish va hordiq chiqarish uchun televizor\n\n☀️ *Isitish va sovitish tizimi:* Xonada qishki isitish tizimi to'liq mavjud (Yozgi konditsioner tizimi mavjud emas).\n\n🛁 *Yuvinish va gigiyena xonasi:* Dush va hojatxonalar (tualet) Umumiy tashqarida.",
           "description_ru": "🛏 *Условия общей палаты*\n\n• 🏢 *Корпус:* Главный корпус\n• 👥 *Вместимость:* рассчитана на 10 человек\n\n⚙️ *Удобства в палате:*\n✅ 10 отдельных удобных кроватей\n✅ Тумбочка для каждого пациента\n✅ Вешалка для одежды\n✅ Стеллаж для обуви\n✅ Высокоскоростной Wi-Fi\n✅ Телевизор для отдыха\n\n☀️ *Отопление и охлаждение:* Зимнее отопление полностью есть (летнего кондиционера нет).\n\n🛁 *Санузел:* Душ и туалет — общие, находятся снаружи.",
-          "description_kz": "🛏 *Жалпы палата жағдайлары*\n\n• 🏢 *Корпус:* Бас корпус\n• 👥 *Сыйымдылығы:* 10 адамға арналған\n\n⚙️ *Палатадағы қолайлықтар:*\n✅ 10 жеке ыңғайлы кереует\n✅ Әр науқасқа жеке тумба\n✅ Киім ілгіш\n✅ Аяқ киімге арналған стеллаж\n✅ Жоғары жылдамдықты Wi-Fi\n✅ Теледидар\n\n☀️ *Жылыту:* Қысқы жылыту толық бар (жазғы кондиционер жоқ).\n\n🛁 *Санторап:* Душ және дәретхана — жалпы, сыртта."
+          "description_kz": "🛏 *Жалпы палата жағдайлары*\n\n• 🏢 *Корпус:* Бас корпус\n• 👥 *Сыйымдылығы:* 10 адамға арналған\n\n⚙️ *Палатадағы қолайлықтар:*\n✅ 10 жеке ыңғайлы кереует\n✅ Әр науқасқа жеке тумба\n✅ Киім ілгіш\n✅ Аяқ киімге арналған стеллаж\n✅ Жоғары жылдамдықты Wi-Fi\n✅ Теледидар\n\n☀️ *Жылыту:* Қысқы жылыту толық бар (жазғы кондиционер жоқ).\n\n🛁 *Санторап:* Душ және дәретхана — жалпы, сыртта.",
+          "foreign_hidden": true
         },
         {
           "nom": "Urta miyona",
@@ -388,7 +389,8 @@
           "photos": [],
           "description_uz": "🛏 *Urta miyona xona sharoitlari*\n\n• 🏢 *Korpus:* Asosiy korpus\n• 👥 *Sig'imi:* 2-3 kishi uchun mo'ljallangan\n\n⚙️ *Xonada mavjud qulayliklar:*\n✅ 3 ta alohida qulay krovat\n✅ Har bir bemor uchun alohida tumba\n✅ Kiyimlar uchun kiyim osgich yoki Shkaf\n✅ Oyoq kiyimlar uchun maxsus stelaj\n✅ Yuqori tezlikdagi Wi-Fi hududi\n✅ Dam olish va hordiq chiqarish uchun televizor\n\n☀️ *Isitish va sovitish tizimi:* Xonada qishki isitish tizimi to'liq mavjud (Yozgi konditsioner tizimi mavjud emas).\n\n🛁 *Yuvinish va gigiyena xonasi:* Dush va hojatxonalar (tualet) Umumiy tashqarida.",
           "description_ru": "🛏 *Условия палаты «Среднего» класса*\n\n• 🏢 *Корпус:* Главный корпус\n• 👥 *Вместимость:* 2-3 человека\n\n⚙️ *Удобства в палате:*\n✅ 3 отдельные удобные кровати\n✅ Тумбочка для каждого пациента\n✅ Вешалка или шкаф для одежды\n✅ Стеллаж для обуви\n✅ Высокоскоростной Wi-Fi\n✅ Телевизор для отдыха\n\n☀️ *Отопление и охлаждение:* Зимнее отопление полностью есть (летнего кондиционера нет).\n\n🛁 *Санузел:* Душ и туалет — общие, находятся снаружи.",
-          "description_kz": "🛏 *Орта деңгейлі палата жағдайлары*\n\n• 🏢 *Корпус:* Бас корпус\n• 👥 *Сыйымдылығы:* 2-3 адам\n\n⚙️ *Палатадағы қолайлықтар:*\n✅ 3 жеке ыңғайлы кереует\n✅ Әр науқасқа жеке тумба\n✅ Киім ілгіш немесе шкаф\n✅ Аяқ киімге арналған стеллаж\n✅ Жоғары жылдамдықты Wi-Fi\n✅ Теледидар\n\n☀️ *Жылыту:* Қысқы жылыту толық бар (жазғы кондиционер жоқ).\n\n🛁 *Санторап:* Душ және дәретхана — жалпы, сыртта."
+          "description_kz": "🛏 *Орта деңгейлі палата жағдайлары*\n\n• 🏢 *Корпус:* Бас корпус\n• 👥 *Сыйымдылығы:* 2-3 адам\n\n⚙️ *Палатадағы қолайлықтар:*\n✅ 3 жеке ыңғайлы кереует\n✅ Әр науқасқа жеке тумба\n✅ Киім ілгіш немесе шкаф\n✅ Аяқ киімге арналған стеллаж\n✅ Жоғары жылдамдықты Wi-Fi\n✅ Теледидар\n\n☀️ *Жылыту:* Қысқы жылыту толық бар (жазғы кондиционер жоқ).\n\n🛁 *Санторап:* Душ және дәретхана — жалпы, сыртта.",
+          "nom_foreign": "Standart"
         },
         {
           "nom": "Urta miyona",
@@ -400,7 +402,8 @@
           "photos": [],
           "description_uz": "🛏 *Urta miyona xona sharoitlari*\n\n• 🏢 *Korpus:* Asosiy korpus\n• 👥 *Sig'imi:* 4-5 kishi uchun mo'ljallangan\n\n⚙️ *Xonada mavjud qulayliklar:*\n✅ 4-5 ta alohida qulay krovat\n✅ Har bir bemor uchun alohida tumba\n✅ Kiyimlar uchun kiyim osgich yoki Shkaf\n✅ Oyoq kiyimlar uchun maxsus stelaj\n✅ Yuqori tezlikdagi Wi-Fi hududi\n✅ Dam olish va hordiq chiqarish uchun televizor\n\n☀️ *Isitish va sovitish tizimi:* Xonada qishki isitish tizimi to'liq mavjud (Yozgi konditsioner tizimi mavjud emas).\n\n🛁 *Yuvinish va gigiyena xonasi:* Dush va hojatxonalar (tualet) Umumiy tashqarida.",
           "description_ru": "🛏 *Условия палаты «Среднего» класса*\n\n• 🏢 *Корпус:* Главный корпус\n• 👥 *Вместимость:* 4-5 человек\n\n⚙️ *Удобства в палате:*\n✅ 4-5 отдельных удобных кроватей\n✅ Тумбочка для каждого пациента\n✅ Вешалка или шкаф для одежды\n✅ Стеллаж для обуви\n✅ Высокоскоростной Wi-Fi\n✅ Телевизор для отдыха\n\n☀️ *Отопление и охлаждение:* Зимнее отопление полностью есть (летнего кондиционера нет).\n\n🛁 *Санузел:* Душ и туалет — общие, находятся снаружи.",
-          "description_kz": "🛏 *Орта деңгейлі палата жағдайлары*\n\n• 🏢 *Корпус:* Бас корпус\n• 👥 *Сыйымдылығы:* 4-5 адам\n\n⚙️ *Палатадағы қолайлықтар:*\n✅ 4-5 жеке ыңғайлы кереует\n✅ Әр науқасқа жеке тумба\n✅ Киім ілгіш немесе шкаф\n✅ Аяқ киімге арналған стеллаж\n✅ Жоғары жылдамдықты Wi-Fi\n✅ Теледидар\n\n☀️ *Жылыту:* Қысқы жылыту толық бар (жазғы кондиционер жоқ).\n\n🛁 *Санторап:* Душ және дәретхана — жалпы, сыртта."
+          "description_kz": "🛏 *Орта деңгейлі палата жағдайлары*\n\n• 🏢 *Корпус:* Бас корпус\n• 👥 *Сыйымдылығы:* 4-5 адам\n\n⚙️ *Палатадағы қолайлықтар:*\n✅ 4-5 жеке ыңғайлы кереует\n✅ Әр науқасқа жеке тумба\n✅ Киім ілгіш немесе шкаф\n✅ Аяқ киімге арналған стеллаж\n✅ Жоғары жылдамдықты Wi-Fi\n✅ Теледидар\n\n☀️ *Жылыту:* Қысқы жылыту толық бар (жазғы кондиционер жоқ).\n\n🛁 *Санторап:* Душ және дәретхана — жалпы, сыртта.",
+          "nom_foreign": "Standart"
         },
         {
           "nom": "Z/Urta miyona",
@@ -412,7 +415,8 @@
           "photos": [],
           "description_uz": "🛏 *Z/Urta miyona xona sharoitlari*\n\n• 🏢 *Korpus:* Z korpus\n• 👥 *Sig'imi:* 2 kishi uchun mo'ljallangan\n\n⚙️ *Xonada mavjud qulayliklar:*\n✅ 2 ta alohida qulay krovat\n✅ Har bir bemor uchun alohida tumba\n✅ Kiyimlar uchun Shkaf\n✅ Oyoq kiyimlar uchun maxsus stelaj\n✅ Ish stol va stuli bilan\n✅ Yuqori tezlikdagi Wi-Fi hududi\n✅ Dam olish va hordiq chiqarish uchun televizor\n\n☀️ *Isitish va sovitish tizimi:* Xonada qishki isitish tizimi to'liq mavjud (Yozgi konditsioner tizimi mavjud emas).\n\n🛁 *Yuvinish va gigiyena xonasi:* Dush va hojatxonalar (tualet) Umumiy xonadan tashqarida.",
           "description_ru": "🛏 *Условия палаты Z/Средний*\n\n• 🏢 *Корпус:* Z корпус\n• 👥 *Вместимость:* 2 человека\n\n⚙️ *Удобства в палате:*\n✅ 2 отдельные удобные кровати\n✅ Тумбочка для каждого пациента\n✅ Шкаф для одежды\n✅ Стеллаж для обуви\n✅ Рабочий стол со стулом\n✅ Высокоскоростной Wi-Fi\n✅ Телевизор для отдыха\n\n☀️ *Отопление и охлаждение:* Зимнее отопление полностью есть (летнего кондиционера нет).\n\n🛁 *Санузел:* Душ и туалет находятся снаружи общей палаты.",
-          "description_kz": "🛏 *Z/Орта деңгейлі палата жағдайлары*\n\n• 🏢 *Корпус:* Z корпусы\n• 👥 *Сыйымдылығы:* 2 адам\n\n⚙️ *Палатадағы қолайлықтар:*\n✅ 2 жеке ыңғайлы кереует\n✅ Әр науқасқа жеке тумба\n✅ Киім шкафы\n✅ Аяқ киімге арналған стеллаж\n✅ Жұмыс үстелі мен орындығы\n✅ Жоғары жылдамдықты Wi-Fi\n✅ Теледидар\n\n☀️ *Жылыту:* Қысқы жылыту толық бар (жазғы кондиционер жоқ).\n\n🛁 *Санторап:* Душ және дәретхана жалпы палатадан тыс орналасқан."
+          "description_kz": "🛏 *Z/Орта деңгейлі палата жағдайлары*\n\n• 🏢 *Корпус:* Z корпусы\n• 👥 *Сыйымдылығы:* 2 адам\n\n⚙️ *Палатадағы қолайлықтар:*\n✅ 2 жеке ыңғайлы кереует\n✅ Әр науқасқа жеке тумба\n✅ Киім шкафы\n✅ Аяқ киімге арналған стеллаж\n✅ Жұмыс үстелі мен орындығы\n✅ Жоғары жылдамдықты Wi-Fi\n✅ Теледидар\n\n☀️ *Жылыту:* Қысқы жылыту толық бар (жазғы кондиционер жоқ).\n\n🛁 *Санторап:* Душ және дәретхана жалпы палатадан тыс орналасқан.",
+          "nom_foreign": "Z/Standart"
         },
         {
           "nom": "Z/Urta miyona",
@@ -424,7 +428,8 @@
           "photos": [],
           "description_uz": "🛏 *Z/Urta miyona xona sharoitlari*\n\n• 🏢 *Korpus:* Z korpus\n• 👥 *Sig'imi:* 5 kishi uchun mo'ljallangan\n\n⚙️ *Xonada mavjud qulayliklar:*\n✅ 5 ta alohida qulay krovat\n✅ Har bir bemor uchun alohida tumba\n✅ Kiyimlar uchun Shkaf\n✅ Oyoq kiyimlar uchun maxsus stelaj\n✅ Ish stol va stuli bilan\n✅ Yuqori tezlikdagi Wi-Fi hududi\n✅ Dam olish va hordiq chiqarish uchun televizor\n\n☀️ *Isitish va sovitish tizimi:* Xonada qishki isitish tizimi to'liq mavjud (Yozgi konditsioner tizimi mavjud emas).\n\n🛁 *Yuvinish va gigiyena xonasi:* Dush va hojatxonalar (tualet) Umumiy xonadan tashqarida.",
           "description_ru": "🛏 *Условия палаты Z/Средний*\n\n• 🏢 *Корпус:* Z корпус\n• 👥 *Вместимость:* 5 человек\n\n⚙️ *Удобства в палате:*\n✅ 5 отдельных удобных кроватей\n✅ Тумбочка для каждого пациента\n✅ Шкаф для одежды\n✅ Стеллаж для обуви\n✅ Рабочий стол со стулом\n✅ Высокоскоростной Wi-Fi\n✅ Телевизор для отдыха\n\n☀️ *Отопление и охлаждение:* Зимнее отопление полностью есть (летнего кондиционера нет).\n\n🛁 *Санузел:* Душ и туалет находятся снаружи общей палаты.",
-          "description_kz": "🛏 *Z/Орта деңгейлі палата жағдайлары*\n\n• 🏢 *Корпус:* Z корпусы\n• 👥 *Сыйымдылығы:* 5 адам\n\n⚙️ *Палатадағы қолайлықтар:*\n✅ 5 жеке ыңғайлы кереует\n✅ Әр науқасқа жеке тумба\n✅ Киім шкафы\n✅ Аяқ киімге арналған стеллаж\n✅ Жұмыс үстелі мен орындығы\n✅ Жоғары жылдамдықты Wi-Fi\n✅ Теледидар\n\n☀️ *Жылыту:* Қысқы жылыту толық бар (жазғы кондиционер жоқ).\n\n🛁 *Санторап:* Душ және дәретхана жалпы палатадан тыс орналасқан."
+          "description_kz": "🛏 *Z/Орта деңгейлі палата жағдайлары*\n\n• 🏢 *Корпус:* Z корпусы\n• 👥 *Сыйымдылығы:* 5 адам\n\n⚙️ *Палатадағы қолайлықтар:*\n✅ 5 жеке ыңғайлы кереует\n✅ Әр науқасқа жеке тумба\n✅ Киім шкафы\n✅ Аяқ киімге арналған стеллаж\n✅ Жұмыс үстелі мен орындығы\n✅ Жоғары жылдамдықты Wi-Fi\n✅ Теледидар\n\n☀️ *Жылыту:* Қысқы жылыту толық бар (жазғы кондиционер жоқ).\n\n🛁 *Санторап:* Душ және дәретхана жалпы палатадан тыс орналасқан.",
+          "nom_foreign": "Z/Standart"
         }
       ]
     },
@@ -502,7 +507,8 @@
           "photos": [],
           "description_uz": "🛏 *D/Urta miyona (3 kishi) xona sharoitlari*\n\n• 🏢 *Korpus:* Diagnostika\n• 👥 *Sig'imi:* 3 kishi uchun mo'ljallangan\n\n⚙️ *Xonaning ichida mavjud qulayliklar:*\n✅ 3 ta alohida qulay krovat\n✅ Har bir bemor uchun shaxsiy tumba\n✅ Kiyimlarni tartibli saqlash uchun keng shkaf\n✅ Yuqori tezlikdagi Wi-Fi hududi\n✅ Hordiq chiqarish uchun televizor\n\n☀️ *Isitish va sovitish tizimi:* Xonada qishki isitish tizimi to'liq mavjud (Yozgi konditsioner tizimi mavjud emas).\n\n🛁 *Shaxsiy gigiyena va qulaylik (Xona ichida):*\n✅ Yuvinish uchun qulay rakovina",
           "description_ru": "🛏 *Условия палаты Д/Средний (3 человека)*\n\n• 🏢 *Корпус:* Диагностика\n• 👥 *Вместимость:* 3 человека\n\n⚙️ *Удобства внутри палаты:*\n✅ 3 отдельные удобные кровати\n✅ Личная тумбочка для каждого пациента\n✅ Просторный шкаф для одежды\n✅ Высокоскоростной Wi-Fi\n✅ Телевизор для отдыха\n\n☀️ *Отопление и охлаждение:* Зимнее отопление полностью есть (летнего кондиционера нет).\n\n🛁 *Личная гигиена и удобства (внутри палаты):*\n✅ Удобная раковина для умывания",
-          "description_kz": "🛏 *Д/Орта деңгейлі (3 адам) палата жағдайлары*\n\n• 🏢 *Корпус:* Диагностика\n• 👥 *Сыйымдылығы:* 3 адам\n\n⚙️ *Палата ішіндегі қолайлықтар:*\n✅ 3 жеке ыңғайлы кереует\n✅ Әр науқасқа жеке тумба\n✅ Кең шкаф\n✅ Жоғары жылдамдықты Wi-Fi\n✅ Теледидар\n\n☀️ *Жылыту:* Қысқы жылыту толық бар (жазғы кондиционер жоқ).\n\n🛁 *Жеке гигиена және қолайлық (палата ішінде):*\n✅ Ыңғайлы раковина"
+          "description_kz": "🛏 *Д/Орта деңгейлі (3 адам) палата жағдайлары*\n\n• 🏢 *Корпус:* Диагностика\n• 👥 *Сыйымдылығы:* 3 адам\n\n⚙️ *Палата ішіндегі қолайлықтар:*\n✅ 3 жеке ыңғайлы кереует\n✅ Әр науқасқа жеке тумба\n✅ Кең шкаф\n✅ Жоғары жылдамдықты Wi-Fi\n✅ Теледидар\n\n☀️ *Жылыту:* Қысқы жылыту толық бар (жазғы кондиционер жоқ).\n\n🛁 *Жеке гигиена және қолайлық (палата ішінде):*\n✅ Ыңғайлы раковина",
+          "nom_foreign": "D/Standart"
         },
         {
           "nom": "D/Lyuks",
@@ -568,7 +574,8 @@
           "photos": [],
           "description_uz": "🛏 *M/Urta miyona (3-5 kishi)*\n\n• 🏢 *Korpus:* M Yangi Korpus\n• 👥 *Sig'imi:* 3-5 kishi\n\n⚙️ *Qulayliklar:*\n✅ 3-5 ta krovat\n✅ Shaxsiy tumba\n✅ Shkaf\n✅ Wi-Fi\n✅ Televizor\n\n☀️ *Isitish va sovitish:* Qishki isitish + Yozgi konditsioner mavjud.\n\n🛁 *Yuvinish va gigiyena:* Dush va hojatxona umumiy, tashqarida.",
           "description_ru": "🛏 *М/Средний (3-5 человек)*\n\n• 🏢 *Корпус:* Новый корпус М\n• 👥 *Вместимость:* 3-5 человек\n\n⚙️ *Удобства:*\n✅ 3-5 кроватей\n✅ Тумбочка\n✅ Шкаф\n✅ Wi-Fi\n✅ Телевизор\n\n☀️ *Климат:* Отопление + кондиционер.\n\n🛁 *Санузел:* Душ и туалет общие, снаружи.",
-          "description_kz": "🛏 *М/Орта (3-5 адам)*\n\n• 🏢 *Корпус:* М жаңа корпусы\n• 👥 *Сыйымдылығы:* 3-5 адам\n\n⚙️ *Қолайлықтар:*\n✅ 3-5 кереует\n✅ Тумба\n✅ Шкаф\n✅ Wi-Fi\n✅ Теледидар\n\n☀️ *Климат:* Жылыту + кондиционер.\n\n🛁 *Санторап:* Душ және дәретхана жалпы, сыртта."
+          "description_kz": "🛏 *М/Орта (3-5 адам)*\n\n• 🏢 *Корпус:* М жаңа корпусы\n• 👥 *Сыйымдылығы:* 3-5 адам\n\n⚙️ *Қолайлықтар:*\n✅ 3-5 кереует\n✅ Тумба\n✅ Шкаф\n✅ Wi-Fi\n✅ Теледидар\n\n☀️ *Климат:* Жылыту + кондиционер.\n\n🛁 *Санторап:* Душ және дәретхана жалпы, сыртта.",
+          "nom_foreign": "M/Standart"
         },
         {
           "nom": "M/Lyuks",
